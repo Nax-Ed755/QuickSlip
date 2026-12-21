@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#047857" />
+  <title>QuickSlip 🇳🇬 — Instant Vendor Invoices & POS Calculator</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="logo-badge">⚡</div>
+      <h1>QuickSlip <span>NG</span></h1>
+      <p>Multi-item vendor invoices, POS charges & instant receipts</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="vendor-tab">Create Slip</button>
+      <button class="tab-btn" data-tab="pos-tab">POS Agent</button>
+      <button class="tab-btn" data-tab="bank-tab">My Bank</button>
+    </nav>
+
+    <!-- TAB 1: MULTI-ITEM VENDOR SLIP CALCULATOR -->
+    <section id="vendor-tab" class="tab-content active">
+      <!-- Item Builder Card -->
+      <div class="card">
+        <h3>1. Add Product to Slip</h3>
+        <div class="row">
+          <div style="flex: 3;">
+            <label>Item Name</label>
+            <input type="text" id="item-name" placeholder="e.g. Cargo Pants" />
+          </div>
+          <div style="flex: 1;">
+            <label>Qty</label>
+            <input type="number" id="item-qty" value="1" min="1" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Unit Cost (₦)</label>
+            <input type="number" id="cost-price" placeholder="12000" />
+          </div>
+          <div>
+            <label>Packaging/Extra (₦)</label>
+            <input type="number" id="extra-cost" placeholder="500" />
+          </div>
+          <div>
+            <label>Profit (%)</label>
+            <input type="number" id="profit-percent" value="25" />
+          </div>
+        </div>
+
+        <div class="preview-strip">
+          <span>Item Selling Price: <strong id="single-item-price">₦0</strong></span>
+          <span>Profit: <strong id="single-item-profit" class="green">₦0</strong></span>
+        </div>
+
+        <button id="add-to-cart-btn" class="add-cart-btn">+ Add Item to Slip</button>
+      </div>
+
+      <!-- Current Cart / Slip Items -->
+      <div class="card">
+        <div class="history-header">
+          <h3>2. Items on Current Slip (<span id="cart-count">0</span>)</h3>
+          <button id="clear-cart-btn" class="text-btn">Clear Slip</button>
+        </div>
+        <ul id="cart-list" class="history-list"></ul>
+
+        <div class="delivery-box">
+          <label>Delivery / Rider Fee (₦)</label>
+          <input type="number" id="delivery-fee" placeholder="3000" />
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="add-stamp-duty" checked />
+            <span>Include ₦50 Electronic Transfer Levy (₦10k+)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Final Totals & Share Actions -->
+      <div class="result-card">
+        <div class="stat">
+          <span>Items Subtotal:</span>
+          <strong id="cart-subtotal">₦0</strong>
+        </div>
+        <div class="stat">
+          <span>Your Total Net Profit:</span>
+          <strong id="net-profit" class="green">₦0</strong>
+        </div>
+        <hr />
+        <div class="stat total">
+          <span>Total Customer Pays:</span>
+          <strong id="customer-total">₦0</strong>
+        </div>
+
+        <button id="download-receipt-btn" class="fanciful-btn">✨ Download Fanciful Receipt Image</button>
+
+        <div class="btn-group">
+          <button id="copy-btn" class="primary-btn">Copy WhatsApp Text 📋</button>
+          <button id="save-preset-btn" class="secondary-btn">Save Preset 💾</button>
+        </div>
+        <p id="copy-status" class="status"></p>
+      </div>
+
+      <!-- Saved Product Presets -->
+      <div class="card">
+        <div class="history-header">
+          <h3>Saved Quick-Add Products</h3>
+          <button id="clear-history-btn" class="text-btn">Clear All</button>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 2: POS AGENT CALCULATOR -->
+    <section id="pos-tab" class="tab-content">
+      <div class="card">
+        <h3>POS Profit & Charge Calculator</h3>
+        <label>Transaction Type</label>
+        <select id="pos-type">
+          <option value="withdrawal">Cash Withdrawal</option>
+          <option value="transfer">Bank Transfer / Deposit</option>
+        </select>
+
+        <label>Customer Amount (₦)</label>
+        <input type="number" id="pos-amount" placeholder="10000" />
+
+        <div class="row">
+          <div>
+            <label>Your Charge to Customer (₦)</label>
+            <input type="number" id="pos-customer-fee" placeholder="200" />
+          </div>
+          <div>
+            <label>Terminal / Bank Fee (₦)</label>
+            <input type="number" id="pos-terminal-fee" placeholder="55" />
+          </div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="stat">
+          <span>Total to Debit / Collect:</span>
+          <strong id="pos-total-collect">₦0</strong>
+        </div>
+        <div class="stat">
+          <span>Terminal Deduction:</span>
+          <strong id="pos-deduction" class="red">-₦0</strong>
+        </div>
+        <hr />
+        <div class="stat total">
+          <span>Agent Net Profit:</span>
+          <strong id="pos-net-profit" class="green">₦0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SAVED BANK DETAILS -->
+    <section id="bank-tab" class="tab-content">
+      <div class="card">
+        <h3>Business & Bank Details</h3>
+        <p class="hint">Appears automatically on your fanciful receipt images and WhatsApp quotes.</p>
+
+        <label>Business / Store Name</label>
+        <input type="text" id="business-name" placeholder="e.g. Luxe Apparel Lagos" />
+
+        <label>Bank Name</label>
+        <input type="text" id="bank-name" placeholder="e.g. Moniepoint / OPay / GTBank" />
+
+        <label>Account Number</label>
+        <input type="text" id="account-number" maxlength="10" placeholder="0123456789" />
+
+        <label>Account Name</label>
+        <input type="text" id="account-name" placeholder="e.g. Luxe Apparel Ventures" />
+
+        <button id="save-bank-btn" class="primary-btn" style="width: 100%;">Save Business Profile ✅</button>
+        <p id="bank-status" class="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

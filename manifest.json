@@ -1,0 +1,15 @@
+{
+  "name": "QuickSlip NG — Instant Vendor Invoices",
+  "short_name": "QuickSlip",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ecfdf5",
+  "theme_color": "#047857",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
