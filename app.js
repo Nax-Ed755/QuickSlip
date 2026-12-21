@@ -652,6 +652,29 @@ function showStatus(msg) {
   status.textContent = msg;
   setTimeout(() => (status.textContent = ""), 3500);
 }
+// --- 12. BUILT-IN USER GUIDE MODAL ---
+const guideModal = document.getElementById("guide-modal");
+
+document.getElementById("help-open-btn").addEventListener("click", () => {
+  guideModal.style.display = "flex";
+});
+
+const closeGuideModal = () => {
+  guideModal.style.display = "none";
+  localStorage.setItem("quickSlipSeenGuide", "true");
+};
+
+document.getElementById("help-close-btn").addEventListener("click", closeGuideModal);
+document.getElementById("guide-got-it-btn").addEventListener("click", closeGuideModal);
+
+guideModal.addEventListener("click", (e) => {
+  if (e.target === guideModal) closeGuideModal();
+});
+
+// Show guide automatically on a visitor's very first open
+if (!localStorage.getItem("quickSlipSeenGuide")) {
+  guideModal.style.display = "flex";
+}
 
 // --- 11. PWA SERVICE WORKER ---
 if ("serviceWorker" in navigator) {
