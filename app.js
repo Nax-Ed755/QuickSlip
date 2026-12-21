@@ -562,18 +562,57 @@ document.getElementById("clear-history-btn").addEventListener("click", () => {
     document.getElementById("pos-net-profit").textContent = formatNaira(customerFee - terminalFee);
   });
 });
-
-// --- 10. STORE BRANDING, LOGO UPLOAD & BANK PROFILE ---
+// --- 10. STORE BRANDING, AUTO-COMPRESSED LOGO & LIVE THEMES ---
 let uploadedLogoData = "";
 
+function persistStoreProfile(showMsg) {
+  const bankData = {
+    receiptTheme: document.getElementById("receipt-theme").value,
+    logoData: uploadedLogoData,
+    businessName: document.getElementById("business-name").value.trim(),
+    bankName: document.getElementById("bank-name").value.trim(),
+    accountNumber: document.getElementById("account-number").value.trim(),
+    accountName: document.getElementById("account-name").value.trim()
+  };
+  try {
+    localStorage.setItem("quickSlipBank", JSON.stringify(bankData));
+    if (showMsg) {
+      const status = document.getElementById("bank-status");
+      status.textContent = showMsg;
+      setTimeout(() => (status.textContent = ""), 3000);
+    }
+  } catch (e) {
+    alert("Image too large for browser storage. Please pick a smaller logo.");
+  }
+}
+
+// Auto-resize & compress logo to 200x200px so large phone photos always save
 document.getElementById("logo-upload").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
+
   const reader = new FileReader();
   reader.onload = () => {
-    uploadedLogoData = reader.result;
-    document.getElementById("logo-preview-img").src = uploadedLogoData;
-    document.getElementById("logo-preview-wrap").style.display = "block";
+    const tempImg = new Image();
+    tempImg.onload = () => {
+      const size = 200;
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const cx = c.getContext("2d");
+
+      // Center-crop square
+      const minSide = Math.min(tempImg.width, tempImg.height);
+      const sx = (tempImg.width - minSide) / 2;
+      const sy = (tempImg.height - minSide) / 2;
+      cx.drawImage(tempImg, sx, sy, minSide, minSide, 0, 0, size, size);
+
+      uploadedLogoData = c.toDataURL("image/png", 0.85);
+      document.getElementById("logo-preview-img").src = uploadedLogoData;
+      document.getElementById("logo-preview-wrap").style.display = "block";
+      persistStoreProfile("Logo uploaded & saved! ✅");
+    };
+    tempImg.src = reader.result;
   };
   reader.readAsDataURL(file);
 });
@@ -582,6 +621,12 @@ document.getElementById("remove-logo-btn").addEventListener("click", () => {
   uploadedLogoData = "";
   document.getElementById("logo-upload").value = "";
   document.getElementById("logo-preview-wrap").style.display = "none";
+  persistStoreProfile("Logo removed.");
+});
+
+// Save Receipt Card Theme immediately when changed
+document.getElementById("receipt-theme").addEventListener("change", () => {
+  persistStoreProfile("Receipt theme updated! 🎨");
 });
 
 function loadBankDetails() {
@@ -599,18 +644,7 @@ function loadBankDetails() {
 }
 
 document.getElementById("save-bank-btn").addEventListener("click", () => {
-  const bankData = {
-    receiptTheme: document.getElementById("receipt-theme").value,
-    logoData: uploadedLogoData,
-    businessName: document.getElementById("business-name").value.trim(),
-    bankName: document.getElementById("bank-name").value.trim(),
-    accountNumber: document.getElementById("account-number").value.trim(),
-    accountName: document.getElementById("account-name").value.trim()
-  };
-  localStorage.setItem("quickSlipBank", JSON.stringify(bankData));
-  const status = document.getElementById("bank-status");
-  status.textContent = "Store branding & bank details saved! ✅";
-  setTimeout(() => (status.textContent = ""), 3000);
+  persistStoreProfile("Store branding & bank details saved! ✅");
 });
 
 function showStatus(msg) {
