@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#047857" />
-  <title>QuickSlip 🇳🇬 — Instant Vendor Invoices & POS Calculator</title>
+  <title>QuickSlip NG — Vendor Invoices, Daily Ledger & POS Calculator</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -13,21 +13,22 @@
 <body>
   <main class="container">
     <header>
+      <button id="theme-toggle" class="theme-btn" aria-label="Toggle Light/Dark Mode">🌙</button>
       <div class="logo-badge">⚡</div>
       <h1>QuickSlip <span>NG</span></h1>
-      <p>Multi-item vendor invoices, POS charges & instant receipts</p>
+      <p>Smart vendor slips, daily profit ledger & POS tools</p>
     </header>
 
     <!-- Navigation Tabs -->
     <nav class="tabs">
       <button class="tab-btn active" data-tab="vendor-tab">Create Slip</button>
+      <button class="tab-btn" data-tab="ledger-tab">Daily Ledger</button>
       <button class="tab-btn" data-tab="pos-tab">POS Agent</button>
-      <button class="tab-btn" data-tab="bank-tab">My Bank</button>
+      <button class="tab-btn" data-tab="bank-tab">Store & Bank</button>
     </nav>
 
     <!-- TAB 1: MULTI-ITEM VENDOR SLIP CALCULATOR -->
     <section id="vendor-tab" class="tab-content active">
-      <!-- Item Builder Card -->
       <div class="card">
         <h3>1. Add Product to Slip</h3>
         <div class="row">
@@ -47,7 +48,7 @@
             <input type="number" id="cost-price" placeholder="12000" />
           </div>
           <div>
-            <label>Packaging/Extra (₦)</label>
+            <label>Extra/Pack (₦)</label>
             <input type="number" id="extra-cost" placeholder="500" />
           </div>
           <div>
@@ -67,7 +68,7 @@
       <!-- Current Cart / Slip Items -->
       <div class="card">
         <div class="history-header">
-          <h3>2. Items on Current Slip (<span id="cart-count">0</span>)</h3>
+          <h3>2. Current Slip Items (<span id="cart-count">0</span>)</h3>
           <button id="clear-cart-btn" class="text-btn">Clear Slip</button>
         </div>
         <ul id="cart-list" class="history-list"></ul>
@@ -83,7 +84,7 @@
         </div>
       </div>
 
-      <!-- Final Totals & Share Actions -->
+      <!-- Final Totals & Executive Receipt Actions -->
       <div class="result-card">
         <div class="stat">
           <span>Items Subtotal:</span>
@@ -99,7 +100,15 @@
           <strong id="customer-total">₦0</strong>
         </div>
 
-        <button id="download-receipt-btn" class="fanciful-btn">✨ Download Fanciful Receipt Image</button>
+        <div class="status-selector">
+          <label>Receipt Payment Status:</label>
+          <div class="toggle-group">
+            <button type="button" class="status-pill active" data-status="DUE">⏳ PAYMENT DUE</button>
+            <button type="button" class="status-pill" data-status="PAID">✅ PAID IN FULL</button>
+          </div>
+        </div>
+
+        <button id="share-receipt-btn" class="fanciful-btn">Generate &amp; Share Official Receipt 🧾</button>
 
         <div class="btn-group">
           <button id="copy-btn" class="primary-btn">Copy WhatsApp Text 📋</button>
@@ -118,10 +127,33 @@
       </div>
     </section>
 
-    <!-- TAB 2: POS AGENT CALCULATOR -->
+    <!-- TAB 2: DAILY SALES & PROFIT LEDGER -->
+    <section id="ledger-tab" class="tab-content">
+      <div class="ledger-summary">
+        <div class="ledger-box">
+          <span>Today's Sales</span>
+          <strong id="today-revenue">₦0</strong>
+        </div>
+        <div class="ledger-box profit">
+          <span>Today's Profit</span>
+          <strong id="today-profit">₦0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="history-header">
+          <h3>Completed Sales Log</h3>
+          <button id="clear-ledger-btn" class="text-btn">Reset Log</button>
+        </div>
+        <p class="hint">Generating a <strong>PAID IN FULL</strong> receipt automatically logs the sale here.</p>
+        <ul id="ledger-list" class="history-list"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 3: POS AGENT CALCULATOR -->
     <section id="pos-tab" class="tab-content">
       <div class="card">
-        <h3>POS Profit & Charge Calculator</h3>
+        <h3>POS Profit &amp; Charge Calculator</h3>
         <label>Transaction Type</label>
         <select id="pos-type">
           <option value="withdrawal">Cash Withdrawal</option>
@@ -160,11 +192,28 @@
       </div>
     </section>
 
-    <!-- TAB 3: SAVED BANK DETAILS -->
+    <!-- TAB 4: STORE BRANDING, LOGO & BANK DETAILS -->
     <section id="bank-tab" class="tab-content">
       <div class="card">
-        <h3>Business & Bank Details</h3>
-        <p class="hint">Appears automatically on your fanciful receipt images and WhatsApp quotes.</p>
+        <h3>Store Branding &amp; Bank Details</h3>
+        <p class="hint">Customize how your official receipt images look to customers.</p>
+
+        <label>Upload Store Logo (Optional)</label>
+        <div class="logo-upload-row">
+          <input type="file" id="logo-upload" accept="image/*" />
+          <button type="button" id="remove-logo-btn" class="text-btn">Remove</button>
+        </div>
+        <div id="logo-preview-wrap" class="logo-preview-wrap" style="display:none;">
+          <img id="logo-preview-img" alt="Store Logo Preview" />
+        </div>
+
+        <label>Receipt Card Theme</label>
+        <select id="receipt-theme">
+          <option value="emerald">Emerald &amp; Gold (Classic)</option>
+          <option value="navy">Royal Navy &amp; Sky</option>
+          <option value="noir">Midnight Noir &amp; Gold</option>
+          <option value="burgundy">Burgundy Rose &amp; Cream</option>
+        </select>
 
         <label>Business / Store Name</label>
         <input type="text" id="business-name" placeholder="e.g. Luxe Apparel Lagos" />
@@ -178,7 +227,7 @@
         <label>Account Name</label>
         <input type="text" id="account-name" placeholder="e.g. Luxe Apparel Ventures" />
 
-        <button id="save-bank-btn" class="primary-btn" style="width: 100%;">Save Business Profile ✅</button>
+        <button id="save-bank-btn" class="primary-btn" style="width: 100%;">Save Store Profile ✅</button>
         <p id="bank-status" class="status"></p>
       </div>
     </section>
